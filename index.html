@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Verb Quest: Irregular Challenge | FrazoLab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      padding: 24px;
+      margin-top: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      font-weight: 700;
+      margin-bottom: 8px;
+      font-size: 1.8rem;
+    }
+    .subtitle {
+      text-align: center;
+      color: #7f8c8d;
+      margin-bottom: 16px;
+      font-size: 1rem;
+    }
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      background: #f8f9fa;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-weight: 600;
+      color: #2c3e50;
+    }
+    .word-display {
+      text-align: center;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #2980b9;
+      margin: 20px 0;
+      padding: 16px;
+      background: #edf7ff;
+      border-radius: 12px;
+      letter-spacing: 1px;
+    }
+    .input-group {
+      margin: 20px 0;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    input {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.2rem;
+      border: 2px solid #bdc3c7;
+      border-radius: 12px;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    input:focus {
+      border-color: #3498db;
+    }
+    input.correct {
+      border-color: #27ae60;
+      background-color: #f0fff4;
+    }
+    input.incorrect {
+      border-color: #e74c3c;
+      background-color: #fff0f0;
+    }
+    .feedback {
+      min-height: 24px;
+      margin: 12px 0;
+      text-align: center;
+      font-weight: 600;
+      padding: 6px 0;
+      border-radius: 8px;
+    }
+    .feedback.correct {
+      color: #27ae60;
+    }
+    .feedback.incorrect {
+      color: #e74c3c;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-check {
+      background: #3498db;
+      color: white;
+    }
+    .btn-check:hover:not(:disabled) {
+      background: #2980b9;
+      transform: translateY(-2px);
+    }
+    .btn-check:disabled {
+      background: #95a5a6;
+      cursor: not-allowed;
+    }
+    .btn-next {
+      background: #2ecc71;
+      color: white;
+      display: none; /* изначально скрыта */
+    }
+    .btn-next.active {
+      display: block;
+    }
+    .btn-next:hover {
+      background: #27ae60;
+      transform: translateY(-2px);
+    }
+    .btn-reset {
+      background: #e74c3c;
+      color: white;
+    }
+    .btn-reset:hover {
+      background: #c0392b;
+      transform: translateY(-2px);
+    }
+    .btn-dict {
+      background: #9b59b6;
+      color: white;
+      margin-top: 12px;
+    }
+    .btn-dict:hover {
+      background: #8e44ad;
+    }
+
+    /* Словарик */
+    .dictionary {
+      width: 100%;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease-out, opacity 0.3s;
+      opacity: 0;
+      margin-top: 0;
+    }
+    .dictionary.open {
+      max-height: 500px;
+      opacity: 1;
+      margin-top: 16px;
+    }
+    .dict-content {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .dict-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 600px) {
+      .dict-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (min-width: 900px) {
+      .dict-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .dict-item {
+      background: white;
+      padding: 8px 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      font-family: monospace;
+      font-size: 0.9rem;
+    }
+    .dict-header {
+      font-weight: 700;
+      color: #2c3e50;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .round-info {
+      text-align: center;
+      font-weight: 600;
+      color: #7f8c8d;
+      margin-bottom: 12px;
+    }
+    .result {
+      text-align: center;
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1.3rem;
+    }
+    .hidden {
+      display: none;
+    }
+    @media (max-width: 480px) {
+      .container { padding: 16px; }
+      h1 { font-size: 1.5rem; }
+      .word-display { font-size: 1.8rem; }
+      input { font-size: 1.1rem; padding: 12px; }
+      .btn { font-size: 1rem; padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Verb Quest</h1>
+    <div class="subtitle">Неправильные глаголы для ОГЭ</div>
+
+    <div class="stats">
+      <span>Раунд: <span id="roundNum">1</span>/2</span>
+      <span>Счёт: <span id="score">0</span>/<span id="total">90</span></span>
+    </div>
+
+    <div class="round-info" id="roundDesc">1️⃣ Введите перевод глагола</div>
+    
+    <div class="word-display" id="wordDisplay">begin</div>
+
+    <div class="input-group">
+      <label for="answerInput" id="inputLabel">Перевод:</label>
+      <input type="text" id="answerInput" autocomplete="off" autofocus />
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="btn-group">
+      <button id="checkBtn" class="btn btn-check">Проверить</button>
+      <button id="nextBtn" class="btn btn-next">➡️ Далее</button>
+    </div>
+
+    <button id="resetBtn" class="btn btn-reset">🔄 Сбросить прогресс</button>
+    <button id="dictBtn" class="btn btn-dict">📖 Словарик</button>
+
+    <div class="dictionary" id="dictionary">
+      <div class="dict-header">Все 45 неправильных глаголов</div>
+      <div class="dict-content">
+        <div class="dict-grid" id="dictGrid">
+          <!-- заполнится JS -->
+        </div>
+      </div>
+    </div>
+
+    <div class="result hidden" id="finalResult"></div>
+  </div>
+
+  <script>
+    // --- ДАННЫЕ: 45 глаголов (ОГЭ + частые ЕГЭ) ---
+    const verbs = [
+      { inf: "be", v2: "was/were", v3: "been", ru: "быть" },
+      { inf: "beat", v2: "beat", v3: "beaten", ru: "бить" },
+      { inf: "become", v2: "became", v3: "become", ru: "становиться" },
+      { inf: "begin", v2: "began", v3: "begun", ru: "начинать" },
+      { inf: "bite", v2: "bit", v3: "bitten", ru: "кусать" },
+      { inf: "blow", v2: "blew", v3: "blown", ru: "дуть" },
+      { inf: "break", v2: "broke", v3: "broken", ru: "ломать" },
+      { inf: "bring", v2: "brought", v3: "brought", ru: "приносить" },
+      { inf: "build", v2: "built", v3: "built", ru: "строить" },
+      { inf: "burn", v2: "burnt/burned", v3: "burnt/burned", ru: "гореть" },
+      { inf: "buy", v2: "bought", v3: "bought", ru: "покупать" },
+      { inf: "catch", v2: "caught", v3: "caught", ru: "ловить" },
+      { inf: "choose", v2: "chose", v3: "chosen", ru: "выбирать" },
+      { inf: "come", v2: "came", v3: "come", ru: "приходить" },
+      { inf: "cost", v2: "cost", v3: "cost", ru: "стоить" },
+      { inf: "cut", v2: "cut", v3: "cut", ru: "резать" },
+      { inf: "do", v2: "did", v3: "done", ru: "делать" },
+      { inf: "draw", v2: "drew", v3: "drawn", ru: "рисовать" },
+      { inf: "drink", v2: "drank", v3: "drunk", ru: "пить" },
+      { inf: "drive", v2: "drove", v3: "driven", ru: "водить" },
+      { inf: "eat", v2: "ate", v3: "eaten", ru: "есть" },
+      { inf: "fall", v2: "fell", v3: "fallen", ru: "падать" },
+      { inf: "feel", v2: "felt", v3: "felt", ru: "чувствовать" },
+      { inf: "fight", v2: "fought", v3: "fought", ru: "драться" },
+      { inf: "find", v2: "found", v3: "found", ru: "находить" },
+      { inf: "fly", v2: "flew", v3: "flown", ru: "летать" },
+      { inf: "forget", v2: "forgot", v3: "forgotten", ru: "забывать" },
+      { inf: "get", v2: "got", v3: "got", ru: "получать" },
+      { inf: "give", v2: "gave", v3: "given", ru: "давать" },
+      { inf: "go", v2: "went", v3: "gone", ru: "идти" },
+      { inf: "grow", v2: "grew", v3: "grown", ru: "расти" },
+      { inf: "hang", v2: "hung", v3: "hung", ru: "вешать" },
+      { inf: "have", v2: "had", v3: "had", ru: "иметь" },
+      { inf: "hear", v2: "heard", v3: "heard", ru: "слышать" },
+      { inf: "hold", v2: "held", v3: "held", ru: "держать" },
+      { inf: "hurt", v2: "hurt", v3: "hurt", ru: "причинять боль" },
+      { inf: "keep", v2: "kept", v3: "kept", ru: "сохранять" },
+      { inf: "know", v2: "knew", v3: "known", ru: "знать" },
+      { inf: "leave", v2: "left", v3: "left", ru: "уходить" },
+      { inf: "lend", v2: "lent", v3: "lent", ru: "давать в долг" },
+      { inf: "lie", v2: "lied", v3: "lied", ru: "лгать" },
+      { inf: "lose", v2: "lost", v3: "lost", ru: "терять" },
+      { inf: "meet", v2: "met", v3: "met", ru: "встречать" },
+      { inf: "pay", v2: "paid", v3: "paid", ru: "платить" },
+      { inf: "say", v2: "said", v3: "said", ru: "говорить" }
+    ];
+
+    // --- СОСТОЯНИЕ ИГРЫ ---
+    let currentRound = 1;
+    let currentIndex = 0;
+    let score = 0;
+    let shuffledVerbs = [...verbs].sort(() => Math.random() - 0.5);
+    let isAnswerChecked = false;
+
+    // --- DOM ЭЛЕМЕНТЫ ---
+    const wordDisplay = document.getElementById('wordDisplay');
+    const answerInput = document.getElementById('answerInput');
+    const checkBtn = document.getElementById('checkBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const dictBtn = document.getElementById('dictBtn');
+    const dictionary = document.getElementById('dictionary');
+    const dictGrid = document.getElementById('dictGrid');
+    const feedbackEl = document.getElementById('feedback');
+    const scoreEl = document.getElementById('score');
+    const roundNumEl = document.getElementById('roundNum');
+    const roundDescEl = document.getElementById('roundDesc');
+    const finalResultEl = document.getElementById('finalResult');
+    const inputLabelEl = document.getElementById('inputLabel');
+
+    // --- ИНИЦИАЛИЗАЦИЯ СЛОВАРИКА ---
+    function renderDictionary() {
+      dictGrid.innerHTML = '';
+      verbs.forEach(verb => {
+        const item = document.createElement('div');
+        item.className = 'dict-item';
+        item.textContent = `${verb.inf} — ${verb.ru} | ${verb.v2}, ${verb.v3}`;
+        dictGrid.appendChild(item);
+      });
+    }
+    renderDictionary();
+
+    // --- ФУНКЦИИ ПРОВЕРКИ ---
+    function normalize(str) {
+      return str.toLowerCase().trim().replace(/\s+/g, ' ');
+    }
+
+    function matchesAnswer(user, correct) {
+      const normUser = normalize(user);
+      const options = correct.split('/').map(opt => normalize(opt));
+      return options.some(opt => normUser === opt ||
+        (opt === 'начинать' && normUser === 'начать') ||
+        (opt === 'начать' && normUser === 'начинать') ||
+        (['гореть', 'жечь'].includes(opt) && ['гореть', 'жечь'].includes(normUser))
+      );
+    }
+
+    function matchesForms(user, v2, v3) {
+      const normUser = normalize(user).replace(/\s*,\s*/g, ',');
+      const v2Opts = v2.split('/');
+      const v3Opts = v3.split('/');
+      for (let v2opt of v2Opts) {
+        for (let v3opt of v3Opts) {
+          if (normUser === `${normalize(v2opt)},${normalize(v3opt)}`) return true;
+        }
+      }
+      return false;
+    }
+
+    // --- ОБНОВЛЕНИЕ ИНТЕРФЕЙСА ---
+    function updateUI() {
+      scoreEl.textContent = score;
+      roundNumEl.textContent = currentRound;
+      
+      if (currentIndex >= shuffledVerbs.length) {
+        showFinalResult();
+        return;
+      }
+
+      const verb = shuffledVerbs[currentIndex];
+      wordDisplay.textContent = verb.inf;
+      answerInput.value = '';
+      answerInput.classList.remove('correct', 'incorrect');
+      feedbackEl.textContent = '';
+      feedbackEl.className = 'feedback';
+      isAnswerChecked = false;
+      checkBtn.disabled = false;
+      nextBtn.classList.remove('active');
+
+      if (currentRound === 1) {
+        roundDescEl.textContent = "1️⃣ Введите перевод глагола";
+        inputLabelEl.textContent = "Перевод:";
+        answerInput.placeholder = "например: начинать";
+      } else {
+        roundDescEl.textContent = "2️⃣ Введите 2-ю и 3-ю формы через запятую";
+        inputLabelEl.textContent = "V2, V3:";
+        answerInput.placeholder = "например: began, begun";
+      }
+
+      answerInput.focus();
+    }
+
+    function showFinalResult() {
+      const totalPossible = verbs.length * 2;
+      const pct = Math.round((score / totalPossible) * 100);
+      let message = `<span>🎉 Игра пройдена!</span><br>Ваш результат: <strong>${score} / ${totalPossible}</strong>`;
+      if (pct >= 90) message += `<br>🌟 Отлично! Ты мастер неправильных глаголов!`;
+      else if (pct >= 70) message += `<br>👍 Хорошо! Почти все формы наизусть.`;
+      else if (pct >= 50) message += `<br>🙂 Неплохо! Повтори сложные глаголы.`;
+      else message += `<br>💡 Не сдавайся! Каждый раз будет лучше.`;
+      
+      finalResultEl.innerHTML = message;
+      finalResultEl.classList.remove('hidden');
+      checkBtn.disabled = true;
+      nextBtn.disabled = true;
+      answerInput.disabled = true;
+    }
+
+    // --- ЛОГИКА ИГРЫ ---
+    checkBtn.addEventListener('click', () => {
+      const verb = shuffledVerbs[currentIndex];
+      const userAnswer = answerInput.value;
+
+      if (!userAnswer.trim()) return;
+
+      let isCorrect = false;
+
+      if (currentRound === 1) {
+        isCorrect = matchesAnswer(userAnswer, verb.ru);
+      } else {
+        isCorrect = matchesForms(userAnswer, verb.v2, verb.v3);
+      }
+
+      if (isCorrect) {
+        score++;
+        answerInput.classList.add('correct');
+        feedbackEl.textContent = "✅ Верно!";
+        feedbackEl.className = "feedback correct";
+      } else {
+        answerInput.classList.add('incorrect');
+        let correctAns = currentRound === 1 ? verb.ru : `${verb.v2}, ${verb.v3}`;
+        feedbackEl.innerHTML = `❌ Неверно. Правильно: <strong>${correctAns}</strong>`;
+        feedbackEl.className = "feedback incorrect";
+      }
+
+      isAnswerChecked = true;
+      checkBtn.disabled = true;
+      nextBtn.classList.add('active');
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (!isAnswerChecked) return; // Защита: нельзя нажать "Далее", не проверив
+      currentIndex++;
+      if (currentIndex >= shuffledVerbs.length && currentRound === 1) {
+        currentRound = 2;
+        currentIndex = 0;
+        shuffledVerbs = [...verbs].sort(() => Math.random() - 0.5);
+      }
+      updateUI();
+    });
+
+    // Enter → проверить (если кнопка активна)
+    answerInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && !checkBtn.disabled) {
+        checkBtn.click();
+      }
+    });
+
+    // Переключение словарика
+    dictBtn.addEventListener('click', () => {
+      dictionary.classList.toggle('open');
+      dictBtn.textContent = dictionary.classList.contains('open') 
+        ? '⬆️ Закрыть словарик' 
+        : '📖 Словарик';
+    });
+
+    // Сброс
+    resetBtn.addEventListener('click', () => {
+      if (confirm('Сбросить прогресс и начать заново?')) {
+        currentRound = 1;
+        currentIndex = 0;
+        score = 0;
+        isAnswerChecked = false;
+        shuffledVerbs = [...verbs].sort(() => Math.random() - 0.5);
+        finalResultEl.classList.add('hidden');
+        dictionary.classList.remove('open');
+        dictBtn.textContent = '📖 Словарик';
+        updateUI();
+      }
+    });
+
+    // СТАРТ
+    updateUI();
+  </script>
+</body>
+</html>
